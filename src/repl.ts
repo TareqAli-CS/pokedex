@@ -1,22 +1,15 @@
-import * as readline from "node:readline";
-import { getCommands } from "./commands.js";
+import { State } from "./state.js";
 
 export function cleanInput(input: string): string[] {
   return input.toLowerCase().trim().split(" ").filter(Boolean);
 }
 
-export function startREPL() {
-  const commands = getCommands();
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    prompt: "Pokedex > ",
-  });
+export function startREPL(state: State) {
+  const { rl, commands } = state;
 
   rl.prompt();
 
-  rl.on("line", (line) => {
+  rl.on("line", async (line) => {
     const words = cleanInput(line);
 
     if (words.length === 0) {
@@ -28,7 +21,7 @@ export function startREPL() {
 
     if (command) {
       try {
-        command.callback(commands);
+        await command.callback(state);
       } catch (err) {
         console.log(err);
       }

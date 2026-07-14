@@ -11,17 +11,18 @@ export function startREPL(state: State) {
 
   rl.on("line", async (line) => {
     const words = cleanInput(line);
+    const [commandName, ...args] = words;
 
     if (words.length === 0) {
       rl.prompt();
       return;
     }
 
-    const command = commands[words[0]];
+    const command = commands[commandName];
 
     if (command) {
       try {
-        await command.callback(state);
+        await command.callback(state, ...args);
       } catch (err) {
         console.log(err);
       }

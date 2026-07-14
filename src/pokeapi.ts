@@ -1,5 +1,10 @@
 import { Cache } from "./pokecache.js";
 
+export type Pokemon = {
+  name: string;
+  base_experience: number;
+};
+
 export class PokeAPI {
   private static readonly baseURL = "https://pokeapi.co/api/v2";
   private cache: Cache;
@@ -37,6 +42,22 @@ export class PokeAPI {
       throw new Error(`Failed to fetch location: ${response.statusText}`);
     }
     const data = (await response.json()) as Location;
+    this.cache.add(url, data);
+    return data;
+  }
+
+  async fetchPokemon(name: string): Promise<Pokemon> {
+    const url = `${PokeAPI.baseURL}/pokemon/${name}`;
+    const cached = this.cache.get<Pokemon>(url);
+
+    if (cached) {
+      return cached;
+    }
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch location: ${response.statusText}`);
+    }
+    const data = (await response.json()) as Pokemon;
     this.cache.add(url, data);
     return data;
   }
